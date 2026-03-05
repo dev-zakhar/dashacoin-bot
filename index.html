@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DashaCoin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">Dasha<span>Coin</span></div>
+            <div class="user-balance">Balance: <span>∞ DSC</span></div>
+        </header>
+
+        <section class="hero">
+            <h1>З Днем Народження, Дашо! ❤️</h1>
+            <p>Твій особистий актив, який ніколи не знеціниться.</p>
+        </section>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Market Cap</h3>
+                <p class="value">Unlimited</p>
+                <span class="trend">▲ 100%</span>
+            </div>
+            <div class="stat-card">
+                <h3>Holders</h3>
+                <p class="value">Only You</p>
+                <span class="trend">▲ 1 person</span>
+            </div>
+            <div class="stat-card">
+                <h3>Daily Kisses</h3>
+                <p class="value">1000+</p>
+                <span class="trend">▲ Constant</span>
+            </div>
+        </div>
+        <section class="wallet-section">
+            <h2>Мій Crypto Wallet</h2>
+            <div class="wallet-card">
+                <div class="balance-display">
+                    <span id="kiss-count">0</span>
+                    <p>Kisses Mined</p>
+                </div>
+                <section class="upgrades-section">
+                    <h3>Магазин покращень</h3>
+                    <div class="upgrade-card" id="upgrade-click">
+                        <div class="upgrade-info">
+                            <h4>Double Kisses</h4>
+                            <p>Один клік дає +2 поцілунки</p>
+                            <small>Ціна: <span id="upgrade-cost">50</span> DSC</small>
+                        </div>
+                        <button id="buy-upgrade-btn">Купити</button>
+                    </div>
+                </section>
+                <div class="coin-container">
+                    <div id="main-coin" class="coin">
+                        <span>D</span>
+                    </div>
+                </div>
+
+                <p class="hint">Тисни на монету, щоб майнити поцілунки!</p>
+            </div>
+        </section>
+        <section class="chart-container">
+            <h3>Графік росту кохання (DSC/UAH)</h3>
+            <canvas id="loveChart"></canvas>
+        </section>
+
+        <footer>
+            <p>Smart Contract Verified: 0xLOVE...Dashka</p>
+        </footer>
+    </div>
+    <div id="custom-notification" class="notification"></div>
+    <script src="script.js"></script>
+</body>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script>
+  // Підключаємося до сервера бота. 
+  // Поки тестуєш на своєму комп'ютері, адреса буде ws://localhost:8080
+  const socket = new WebSocket('ws://localhost:8080');
+
+  socket.onopen = () => {
+    console.log("Зв'язок з Telegram-ботом встановлено! Можна приймати сюрпризи.");
+  };
+
+  // Коли бот надсилає повідомлення
+  socket.onmessage = (event) => {
+    // Розшифровуємо дані від бота
+    const data = JSON.parse(event.data);
+    
+    if (data.type === 'bonus') {
+      // Тут логіка додавання до балансу
+      alert(`Сюрприз! Тобі надіслано ${data.value} бонусних DSC! 💋`);
+      confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+    } 
+    else if (data.type === 'message') {
+      alert(`💌 Повідомлення: \n\n${data.value}`);
+    }
+    else if (data.type === 'animation' && data.value === 'confetti') {
+      var duration = 3 * 1000;
+      var animationEnd = Date.now() + duration;
+      var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+      var interval = setInterval(function() {
+        var timeLeft = animationEnd - Date.now();
+        if (timeLeft <= 0) return clearInterval(interval);
+        var particleCount = 50 * (timeLeft / duration);
+        confetti(Object.assign({}, defaults, { particleCount, origin: { x: Math.random(), y: Math.random() - 0.2 } }));
+      }, 250);
+    }
+    else if (data.type === 'lock') {
+      if (data.value === true) {
+        if (!document.getElementById('joke-lock')) {
+          const lockScreen = document.createElement('div');
+          lockScreen.id = 'joke-lock';
+          lockScreen.innerHTML = '<h1 style="color:white; font-family:sans-serif;">Сайт тимчасово заблоковано! 🔒<br><br>Щоб продовжити майнити, обійми розробника ❤️</h1>';
+          lockScreen.style.cssText = 'position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.9); z-index:9999; display:flex; justify-content:center; align-items:center; text-align:center; backdrop-filter:blur(10px);';
+          document.body.appendChild(lockScreen);
+        }
+      } else {
+        const lockScreen = document.getElementById('joke-lock');
+        if (lockScreen) lockScreen.remove();
+      }
+    }
+  };
+
+  socket.onerror = (error) => {
+    console.error("Помилка WebSocket:", error);
+  };
+</script>
+
+</html>
